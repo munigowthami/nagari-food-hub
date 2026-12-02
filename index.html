@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nagari Food Hub</title>
+  <style>
+    :root {
+      --primary: #e23744;
+      --primary-dark: #c02633;
+      --bg: #f8f8fa;
+      --card: #ffffff;
+      --text: #1c1c1c;
+      --muted: #686b78;
+      --border: #e8e8e8;
+      --success: #1b8a3e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; }
+    .brand h1 { font-size: 1.25rem; color: var(--primary); font-weight: 800; }
+    .brand span { font-size: 0.8rem; color: var(--muted); }
+
+    .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .search-box { flex: 1; min-width: 180px; }
+    .cat-select { width: auto; min-width: 130px; }
+
+    .container { max-width: 900px; margin: 16px auto; padding: 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .img-wrap { position: relative; height: 160px; background: #eee; }
+    .img-wrap img.food-img { width: 100%; height: 100%; object-fit: cover; }
+    .door-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      padding: 4px 8px 4px 4px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+    }
+    .door-badge img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-size: 1rem; font-weight: 700; }
+    .item-telugu { font-size: 0.9rem; color: var(--muted); }
+    .meta { margin-top: 8px; font-size: 0.82rem; color: var(--muted); }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .price { font-size: 1.05rem; font-weight: 800; }
+    .unit { font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-add { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-add:hover { background: var(--primary); color: #fff; }
+    .btn-disabled { background: #e5e7eb; color: #6b7280; cursor: not-allowed; }
+
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-box button {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--primary);
+      background: var(--primary); color: #fff; font-weight: bold; cursor: pointer;
+    }
+
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--primary); color: #fff;
+      padding: 12px 16px; display: none; justify-content: space-between; align-items: center;
+      z-index: 30; box-shadow: 0 -4px 12px rgba(0,0,0,0.12);
+    }
+    .cart-bar button {
+      background: #fff; color: var(--primary); border: none;
+      padding: 8px 16px; border-radius: 8px; font-weight: 800; cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; justify-content: center; align-items: center; z-index: 40; padding: 14px;
+    }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .summary-box { background: #f4f4f6; padding: 10px 12px; border-radius: 8px; margin: 12px 0; font-size: 0.9rem; }
+    .summary-line { display: flex; justify-content: space-between; margin: 4px 0; }
+    .total-line { font-weight: 800; font-size: 1rem; border-top: 1px solid #ddd; padding-top: 6px; }
+    .qr-box {
+      display: none; background: #fff7ed; border: 1px solid #fdba74;
+      padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; padding: 11px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e5e7eb; color: #111; padding: 11px; }
+    .status-msg { margin: 12px 0; padding: 12px; border-radius: 8px; background: #eef2ff; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div>
+        <h1>Nagari Food Hub</h1>
+        <span>నగరి ఫ్రెష్ ఫుడ్ డెలివరీ</span>
+      </div>
+      <span id="statusBadge">లోడ్ అవుతోంది...</span>
+    </div>
+    <div class="controls">
+      <input id="searchInput" class="search-box" type="text" placeholder="ఇడ్లీ, దోస, బిర్యానీ, హోటల్ సెర్చ్ చేయండి..." />
+      <select id="categorySelect" class="cat-select">
+        <option value="ALL">All Categories</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="messageBox" class="status-msg" style="display:none;"></div>
+    <div id="menuGrid" class="grid"></div>
+  </main>
+
+  <div id="cartBar" class="cart-bar">
+    <div>
+      <div id="cartCountText" style="font-weight:800;">0 Items</div>
+      <div id="cartSubtotalText" style="font-size:0.85rem;">Subtotal: ₹0</div>
+    </div>
+    <button onclick="openCheckout()">ఆర్డర్ చేయండి</button>
+  </div>
+
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>ఆర్డర్ వివరాలు</h2>
+
+      <div id="cartItemsList" style="font-size:0.88rem; margin-bottom:10px;"></div>
+
+      <div class="field">
+        <label>Request Type</label>
+        <select id="reqType">
+          <option value="Order">Order</option>
+          <option value="Custom Request">Custom Request</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Customer Name *</label>
+        <input id="custName" type="text" placeholder="మీ పేరు" required />
+      </div>
+      <div class="field">
+        <label>Phone / WhatsApp Number *</label>
+        <input id="custPhone" type="tel" placeholder="10 అంకెల మొబైల్ నంబర్" required />
+      </div>
+      <div class="field">
+        <label>Address (Nagari) *</label>
+        <textarea id="custAddress" rows="2" placeholder="వీధి, ఏరియా, ల్యాండ్‌మార్క్ (నగరి)" required></textarea>
+      </div>
+      <div class="field">
+        <label>Google Maps LocationLink (ఐచ్ఛికం)</label>
+        <input id="locLink" type="url" placeholder="https://maps.google.com/..." />
+      </div>
+      <div class="field">
+        <label>CustomList (మెనూలో లేని ఐటమ్స్ / సూచనలు)</label>
+        <input id="customList" type="text" placeholder="ఉదా: Extra chutney, Less spicy" />
+      </div>
+      <div class="field">
+        <label>PhotoName / Reference</label>
+        <input id="photoName" type="text" placeholder="ఫోటో పేరు లేదా లింక్ (ఉంటే)" />
+      </div>
+      <div class="field">
+        <label>PaymentMethod</label>
+        <select id="payMethod" onchange="togglePaymentBox()">
+          <option value="UPI">UPI (QR / GPay / PhonePe)</option>
+          <option value="COD">COD (Cash on Delivery)</option>
+        </select>
+      </div>
+
+      <div id="upiBox" class="qr-box">
+        <div><strong>UPI ID:</strong> <span id="upiDisplay">your-upi@okaxis</span></div>
+        <div style="margin-top:6px;">పేమెంట్ చేసిన తర్వాత UTR / Transaction ID కింద రాయండి:</div>
+        <input id="utrRef" type="text" placeholder="UTR / Ref Number" style="margin-top:6px;" />
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-line"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+        <div class="summary-line"><span>Delivery Charge</span><span id="sumDelivery">₹20</span></div>
+        <div class="summary-line total-line"><span>Total</span><span id="sumTotal">₹20</span></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeCheckout()">రద్దు చేయి</button>
+        <button id="confirmBtn" class="btn btn-primary" onclick="submitOrder()">ఆర్డర్ కన్ఫర్మ్ చేయి</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. మీ Google Sheet ID మరియు Sheet1 పేరు
+    const SHEET_ID = "1iX2J2mq6WaK0-jv8Om9tLxeYDHzghFj5VImvqWUaUNg";
+    const MENU_SHEET_NAME = "Sheet1";
+
+    // 2. Sheet2 లో ఆర్డర్లు సేవ్ చేయడానికి Google Apps Script Web App URL (ఐచ్ఛికం)
+    const APPS_SCRIPT_URL = "";
+
+    // 3. డెలివరీ ఛార్జీ మరియు మీ UPI ID
+    const DELIVERY_CHARGE = 20;
+    const UPI_ID = "nagarifoodhub@okaxis";
+
+    // 4. WhatsApp నంబర్ (కంట్రీ కోడ్ 91 తో కలిపి, ఉదా: "919876543210")
+    const WHATSAPP_NUMBER = "";
+
+    let menuItems = [];
+    let cart = {}; // { itemName: qty }
+
+    document.getElementById("upiDisplay").textContent = UPI_ID;
+    document.getElementById("searchInput").addEventListener("input", renderMenu);
+    document.getElementById("categorySelect").addEventListener("change", renderMenu);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJs(str) {
+      return String(str ?? "")
+        .replace(/\/g, "\\")
+        .replace(/'/g, "\'")
+        .replace(/"/g, '\"')
+        .replace(/
+/g, "\n")
+        .replace(//g, "\r");
+    }
+
+    function togglePaymentBox() {
+      const method = document.getElementById("payMethod").value;
+      document.getElementById("upiBox").style.display = method === "UPI" ? "block" : "none";
+    }
+    togglePaymentBox();
+
+    function isOpenNow(openStr, closeStr) {
+      if (!openStr || !closeStr) return true;
+      const now = new Date();
+      const currMins = now.getHours() * 60 + now.getMinutes();
+      const toMins = (t) => {
+        const match = String(t).trim().match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+        if (!match) return null;
+        let h = parseInt(match[1], 10);
+        const m = parseInt(match[2], 10);
+        const mer = (match[3] || "").toUpperCase();
+        if (mer === "PM" && h < 12) h += 12;
+        if (mer === "AM" && h === 12) h = 0;
+        return h * 60 + m;
+      };
+      const o = toMins(openStr);
+      const c = toMins(closeStr);
+      if (o === null || c === null) return true;
+      if (c >= o) return currMins >= o && currMins <= c;
+      return currMins >= o || currMins <= c;
+    }
+
+    async function loadMenuFromSheet() {
+      const badge = document.getElementById("statusBadge");
+      const msgBox = document.getElementById("messageBox");
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(MENU_SHEET_NAME)}`;
+
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+        const data = JSON.parse(jsonStr);
+
+        const cols = data.table.cols.map(c => (c.label || "").trim());
+        const rows = data.table.rows || [];
+
+        menuItems = rows.map(r => {
+          const obj = {};
+          cols.forEach((colName, idx) => {
+            const cell = r.c[idx];
+            obj[colName] = cell ? (cell.f ?? cell.v ?? "") : "";
+          });
+          return obj;
+        }).filter(item => item.Name);
+
+        populateCategories();
+        renderMenu();
+        badge.textContent = `${menuItems.length} Items`;
+        msgBox.style.display = "none";
+      } catch (err) {
+        badge.textContent = "Offline / Sample";
+        msgBox.style.display = "block";
+        msgBox.innerHTML =
+          "Google Sheet లోడ్ అవ్వలేదు. షీట్ షేరింగ్ <strong>Anyone with the link (Viewer)</strong> గా ఉందో లేదో తనిఖీ చేయండి. ప్రస్తుతానికి సాంపిల్ డేటా చూపిస్తున్నాము.";
+        menuItems = [
+          {
+            Name: "Idli Vada Combo",
+            Telugu: "ఇడ్లీ వడ",
+            Category: "Tiffins",
+            Price: 40,
+            Unit: "1 Plate",
+            Available: "Yes",
+            Hotel: "Hotel Sri Krishna",
+            "Item Photos": "",
+            "Hotel Door Photo": "",
+            Timing: "Evening Only",
+            Open: "6:30 PM",
+            Close: "10:00 PM"
+          },
+          {
+            Name: "Dosa Vada Combo",
+            Telugu: "దోస వడ",
+            Category: "Tiffins",
+            Price: 50,
+            Unit: "1 Plate",
+            Available: "Yes",
+            Hotel: "Hotel Sri Krishna",
+            "Item Photos": "",
+            "Hotel Door Photo": "",
+            Timing: "Evening Only",
+            Open: "6:30 PM",
+            Close: "10:00 PM"
+          },
+          {
+            Name: "Chicken biryani",
+            Telugu: "చికెన్ బిర్యాని",
+            Category: "Biryani",
+            Price: 100,
+            Unit: "1 Plate",
+            Available: "Yes",
+            Hotel: "Gopi Krishna Hotel",
+            "Item Photos": "",
+            "Hotel Door Photo": "",
+            Timing: "Evening Only",
+            Open: "6:30 PM",
+            Close: "10:00 PM"
+          }
+        ];
+        populateCategories();
+        renderMenu();
+      }
+    }
+
+    function populateCategories() {
+      const sel = document.getElementById("categorySelect");
+      const current = sel.value;
+      const cats = [...new Set(menuItems.map(i => String(i.Category || "").trim()).filter(Boolean))];
+      sel.innerHTML = `<option value="ALL">All Categories</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (cats.includes(current)) sel.value = current;
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categorySelect").value;
+      const grid = document.getElementById("menuGrid");
+
+      const filtered = menuItems.filter(item => {
+        const matchCat = cat === "ALL" || String(item.Category || "").trim() === cat;
+        const hay = `${item.Name || ""} ${item.Telugu || ""} ${item.Hotel || ""} ${item.Category || ""}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="padding:16px;">తగిన ఐటమ్స్ ఏవీ కనిపించలేదు.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const name = String(item.Name || "");
+        const telugu = String(item.Telugu || "");
+        const hotel = String(item.Hotel || "");
+        const price = Number(item.Price || 0);
+        const unit = String(item.Unit || "1 Plate");
+        const avail = String(item.Available || "").trim().toLowerCase() === "yes";
+        const openNow = isOpenNow(item.Open, item.Close);
+        const canOrder = avail && openNow;
+
+        const foodPhoto = String(item["Item Photos"] || "").trim() ||
+          "https://via.placeholder.com/400x240?text=Nagari+Food+Hub";
+        const doorPhoto = String(item["Hotel Door Photo"] || "").trim();
+
+        const qty = cart[name] || 0;
+
+        let actionHtml = "";
+        if (!avail) {
+          actionHtml = `<button class="btn btn-disabled" disabled>Out of Stock</button>`;
+        } else if (!openNow) {
+          actionHtml = `<button class="btn btn-disabled" disabled>Closed (${escapeHtml(item.Open || "")} - ${escapeHtml(item.Close || "")})</button>`;
+        } else if (qty > 0) {
+          actionHtml = `
+            <div class="qty-box">
+              <button onclick="changeQty('${escapeJs(name)}', -1)">-</button>
+              <span>${qty}</span>
+              <button onclick="changeQty('${escapeJs(name)}', 1)">+</button>
+            </div>`;
+        } else {
+          actionHtml = `<button class="btn btn-add" onclick="changeQty('${escapeJs(name)}', 1)">ADD</button>`;
+        }
+
+        return `
+          <div class="card">
+            <div class="img-wrap">
+              <img class="food-img" src="${escapeHtml(foodPhoto)}" alt="${escapeHtml(name)}" onerror="this.src='https://via.placeholder.com/400x240?text=Food+Item'" />
+              ${doorPhoto ? `
+                <div class="door-badge" title="Hotel Main Door">
+                  <img src="${escapeHtml(doorPhoto)}" alt="${escapeHtml(hotel)}" onerror="this.style.display='none'" />
+                  <span>${escapeHtml(hotel)}</span>
+                </div>` : ""}
+            </div>
+            <div class="card-body">
+              <div>
+                <div class="title-row">
+                  <div>
+                    <div class="item-title">${escapeHtml(name)}</div>
+                    ${telugu ? `<div class="item-telugu">${escapeHtml(telugu)}</div>` : ""}
+                  </div>
+                </div>
+                <div class="meta">
+                  ${hotel ? `<div>హోటల్: <strong>${escapeHtml(hotel)}</strong></div>` : ""}
+                  <div>సమయం: ${escapeHtml(item.Timing || "")} (${escapeHtml(item.Open || "")} - ${escapeHtml(item.Close || "")})</div>
+                </div>
+              </div>
+              <div class="price-row">
+                <div class="price">₹${price} <span class="unit">/ ${escapeHtml(unit)}</span></div>
+                ${actionHtml}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      updateCartBar();
+    }
+
+    function changeQty(name, delta) {
+      const next = (cart[name] || 0) + delta;
+      if (next <= 0) delete cart[name];
+      else cart[name] = next;
+      renderMenu();
+    }
+
+    function getCartDetails() {
+      let subtotal = 0;
+      let count = 0;
+      const lines = [];
+      for (const [name, qty] of Object.entries(cart)) {
+        const found = menuItems.find(m => String(m.Name) === name);
+        const price = found ? Number(found.Price || 0) : 0;
+        subtotal += price * qty;
+        count += qty;
+        lines.push(`${name} x ${qty}`);
+      }
+      return { count, subtotal, delivery: count > 0 ? DELIVERY_CHARGE : 0, total: count > 0 ? subtotal + DELIVERY_CHARGE : 0, itemsText: lines.join(", ") };
+    }
+
+    function updateCartBar() {
+      const { count, subtotal } = getCartDetails();
+      const bar = document.getElementById("cartBar");
+      if (count <= 0) {
+        bar.style.display = "none";
+        return;
+      }
+      bar.style.display = "flex";
+      document.getElementById("cartCountText").textContent = `${count} Items`;
+      document.getElementById("cartSubtotalText").textContent = `Subtotal: ₹${subtotal}`;
+    }
+
+    function openCheckout() {
+      const info = getCartDetails();
+      if (info.count <= 0) return;
+      document.getElementById("cartItemsList").innerHTML = `<strong>Selected Items:</strong> ${escapeHtml(info.itemsText)}`;
+      document.getElementById("sumSubtotal").textContent = `₹${info.subtotal}`;
+      document.getElementById("sumDelivery").textContent = `₹${info.delivery}`;
+      document.getElementById("sumTotal").textContent = `₹${info.total}`;
+      document.getElementById("checkoutModal").style.display = "flex";
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").style.display = "none";
+    }
+
+    async function submitOrder() {
+      const info = getCartDetails();
+      const reqType = document.getElementById("reqType").value;
+      const customerName = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const locLink = document.getElementById("locLink").value.trim();
+      const customList = document.getElementById("customList").value.trim();
+      const photoName = document.getElementById("photoName").value.trim();
+      const payMethod = document.getElementById("payMethod").value;
+      const utrRef = document.getElementById("utrRef").value.trim();
+
+      if (!customerName || !phone || !address) {
+        alert("దయచేసి Customer Name, Phone మరియు Address నింపండి.");
+        return;
+      }
+
+      if (info.count <= 0 && !customList) {
+        alert("దయచేసి కనీసం ఒక మెనూ ఐటమ్ ఎంచుకోండి లేదా CustomList రాయండి.");
+        return;
+      }
+
+      const orderId = "NFH-" + Date.now().toString().slice(-6);
+      const timestamp = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+      const orderPayload = {
+        orderId,
+        timestamp,
+        requestType: reqType,
+        customerName,
+        phone,
+        address,
+        locationLink: locLink,
+        items: info.itemsText,
+        customList,
+        photoName,
+        paymentMethod: payMethod,
+        utrRef,
+        subtotal: info.subtotal,
+        deliveryCharge: info.delivery,
+        total: info.total,
+        status: "New"
+      };
+
+      const confirmBtn = document.getElementById("confirmBtn");
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "పంపుతోంది...";
+
+      let sheetSaved = false;
+      if (APPS_SCRIPT_URL) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(orderPayload)
+          });
+          sheetSaved = true;
+        } catch (err) {
+          console.error("Apps Script error:", err);
+        }
+      }
+
+      const whatsappMsg = [
+        `*Nagari Food Hub - కొత్త ఆర్డర్ (${orderId})*`,
+        `Type: ${reqType}`,
+        `Name: ${customerName}`,
+        `Phone: ${phone}`,
+        `Address: ${address}`,
+        locLink ? `Location: ${locLink}` : null,
+        info.itemsText ? `Items: ${info.itemsText}` : null,
+        customList ? `Custom List: ${customList}` : null,
+        photoName ? `Photo Ref: ${photoName}` : null,
+        `Subtotal: ₹${info.subtotal} | Delivery: ₹${info.delivery} | *Total: ₹${info.total}*`,
+        `Payment: ${payMethod}${utrRef ? ` (UTR: ${utrRef})` : ""}`,
+        `Time: ${timestamp}`
+      ].filter(Boolean).join("
+");
+
+      const cleanWaNumber = String(WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      if (cleanWaNumber) {
+        const waUrl = `https://wa.me/${cleanWaNumber}?text=${encodeURIComponent(whatsappMsg)}`;
+        window.open(waUrl, "_blank");
+      }
+
+      alert(
+        `మీ ఆర్డర్ (${orderId}) నమోదైంది!
+` +
+        `మొత్తం: ₹${info.total}
+` +
+        (APPS_SCRIPT_URL
+          ? (sheetSaved ? "Google Sheet లో వివరాలు పంపబడ్డాయి." : "Sheet కి పంపడంలో సమస్య వచ్చింది.")
+          : "గమనిక: APPS_SCRIPT_URL ఇంకా సెట్ చేయలేదు. (కోడ్‌లోని APPS_SCRIPT_URL లో మీ Web App URL చేర్చండి).")
+      );
+
+      cart = {};
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custAddress").value = "";
+      document.getElementById("locLink").value = "";
+      document.getElementById("customList").value = "";
+      document.getElementById("photoName").value = "";
+      document.getElementById("utrRef").value = "";
+
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "ఆర్డర్ కన్ఫర్మ్ చేయి";
+      closeCheckout();
+      renderMenu();
+    }
+
+    loadMenuFromSheet();
+  </script>
+</body>
+</html>
