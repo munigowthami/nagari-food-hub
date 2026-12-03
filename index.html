@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nagari Food Hub - Local Delivery</title>
+  <style>
+    :root {
+      --primary: #fc8019;
+      --primary-dark: #e06a08;
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1c1c1c;
+      --muted: #686b78;
+      --border: #e6e8ec;
+      --success: #1b873f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .admin-btn {
+      background: #fff3e8;
+      color: var(--primary-dark);
+      border: 1px solid #ffd2ad;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 63px;
+      z-index: 30;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 6px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #fffaf5;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    .section-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .hotel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hotel-name { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+    .hotel-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 10px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f0f0f0;
+      flex-shrink: 0;
+    }
+    .item-info { flex: 1; }
+    .item-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .item-sub { font-size: 12px; color: var(--muted); }
+    .item-price { font-size: 14px; font-weight: 700; margin-top: 3px; color: var(--text); }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff8f2;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .qty-val { padding: 0 8px; font-weight: 700; font-size: 14px; }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 5px; }
+    input[type="text"], input[type="tel"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d4d7dd;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .bill-row { display: flex; justify-content: space-between; font-size: 14px; margin: 6px 0; }
+    .bill-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+    .warn-text { color: #c62828; font-size: 12px; font-weight: 700; margin-top: 6px; }
+    .info-note {
+      background: #f4f8ff;
+      border: 1px solid #d5e4ff;
+      color: #1e40af;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .wa-btn {
+      width: 100%;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .wa-btn:disabled { background: #a5b4a9; cursor: not-allowed; }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 60;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      background: #fff;
+      max-width: 540px;
+      margin: 20px auto;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: #eee; border: none; border-radius: 6px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+    .save-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #eef6ee;
+      color: var(--success);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .loc-btn {
+      background: #eef4ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-title" id="appTitle">Nagari Food Hub</div>
+      <div class="brand-sub">హోటల్ ఫుడ్ • గ్రోసరీస్ • మెడికల్ డెలివరీ</div>
+    </div>
+    <button class="admin-btn" onclick="openAdmin()">సెట్టింగ్స్</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-food" onclick="switchTab('food')">హోటల్స్ & ఫుడ్</button>
+    <button class="tab-btn" id="tab-grocery" onclick="switchTab('grocery')">గ్రోసరీస్ స్లిప్</button>
+    <button class="tab-btn" id="tab-medical" onclick="switchTab('medical')">మెడికల్ స్లిప్</button>
+  </div>
+
+  <div class="container">
+    <div id="menuStatus" class="status-pill">మెనూ సిద్ధంగా ఉంది</div>
+
+    <!-- FOOD SECTION -->
+    <div id="section-food">
+      <div class="section-heading">హోటల్స్ & ఫుడ్ ఐటమ్స్</div>
+
+      <div class="card">
+        <div class="hotel-header">
+          <div>
+            <div class="hotel-name">Hotel Sri Krishna</div>
+            <div class="hotel-meta">సమయం: 6:30 PM - 10:00 PM</div>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title">ఇడ్లీ వడ (Idli Vada)</div>
+            <div class="item-sub">Tiffins • 1 Plate</div>
+            <div class="item-price">₹40</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQtyByCode('s1', -1)">−</button>
+            <span class="qty-val" id="qty-s1">0</span>
+            <button class="qty-btn" onclick="changeQtyByCode('s1', 1)">+</button>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title">దోశ వడ (Dosa Vada)</div>
+            <div class="item-sub">Tiffins • 1 Plate</div>
+            <div class="item-price">₹50</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQtyByCode('s2', -1)">−</button>
+            <span class="qty-val" id="qty-s2">0</span>
+            <button class="qty-btn" onclick="changeQtyByCode('s2', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hotel-header">
+          <div>
+            <div class="hotel-name">Gopi Krishna Hotel</div>
+            <div class="hotel-meta">సమయం: 6:30 PM - 10:00 PM</div>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title">చికెన్ బిర్యానీ (Chicken Biryani)</div>
+            <div class="item-sub">Biryani • 1 Plate</div>
+            <div class="item-price">₹100</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQtyByCode('s3', -1)">−</button>
+            <span class="qty-val" id="qty-s3">0</span>
+            <button class="qty-btn" onclick="changeQtyByCode('s3', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="extraMenuList"></div>
+
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:8px;">డెలివరీ & బిల్లు వివరాలు</h3>
+
+        <button type="button" class="loc-btn" onclick="detectLocationAndFee('food')">నా లొకేషన్ ద్వారా ఆటోమేటిక్ ఛార్జ్ లెక్కించు</button>
+        <div id="foodLocStatus" style="font-size:12px; color:var(--muted); margin-top:4px;">లొకేషన్ ఆటోమేటిక్‌గా సెట్ అవుతుంది (కస్టమర్ ఎంచుకోవాల్సిన అవసరం లేదు).</div>
+
+        <div class="bill-row" style="margin-top:10px;"><span>ఐటమ్స్ మొత్తం (కనీస ఆర్డర్ ₹100)</span><span id="subtotalText">₹0</span></div>
+        <div class="bill-row"><span id="foodDeliveryLabel">డెలివరీ ఛార్జీ (ఆటో)</span><span id="deliveryText">₹30</span></div>
+        <div class="bill-total"><span>మొత్తం చెల్లించాల్సింది</span><span id="totalText">₹30</span></div>
+        <div class="warn-text" id="minOrderWarning">కనీస ఆర్డర్ ₹100 ఉండాలి (మరో ₹100 ఐటమ్స్ ఎంచుకోండి).</div>
+
+        <label>మీ పేరు</label>
+        <input type="text" id="custName" placeholder="మీ పేరు రాయండి" />
+
+        <label>మీ మొబైల్ నెంబర్</label>
+        <input type="tel" id="custPhone" placeholder="10 అంకెల నెంబర్" />
+
+        <label>డెలివరీ అడ్రస్ / ల్యాండ్‌మార్క్</label>
+        <textarea id="custAddress" placeholder="ఇంటి నెంబర్, వీధి పేరు, ల్యాండ్‌మార్క్ రాయండి"></textarea>
+
+        <div class="info-note">
+          ఆన్‌లైన్ పేమెంట్ గేట్‌వే లేదు. ఆర్డర్ బటన్ నొక్కితే మీ లిస్ట్ నేరుగా WhatsApp కి వెళ్తుంది. ఆ తర్వాత మేము మీ WhatsApp కి <b>QR కోడ్</b> పంపిస్తాము.
+        </div>
+
+        <button class="wa-btn" id="foodOrderBtn" onclick="sendFoodOrder()" disabled>WhatsApp లో ఆర్డర్ పంపండి</button>
+      </div>
+    </div>
+
+    <!-- GROCERY SECTION -->
+    <div id="section-grocery" style="display:none;">
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:6px;">గ్రోసరీస్ (సరుకుల) స్లిప్</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          మీకు కావాల్సిన సరుకుల స్లిప్ ఫోటో తీసి అప్‌లోడ్ చేయండి లేదా కింద లిస్ట్ రాయండి. (కనీస ఆర్డర్ ₹100)
+        </p>
+
+        <label>సరుకుల స్లిప్ ఫోటో</label>
+        <input type="file" accept="image/*" onchange="previewImage(this, 'groceryPreview')" />
+        <img id="groceryPreview" class="preview-img" alt="Grocery slip preview" />
+
+        <label>సరుకుల లిస్ట్ (ఐచ్ఛికం)</label>
+        <textarea id="groceryListText" placeholder="ఉదా: బియ్యం 5kg, కందిపప్పు 1kg, నూనె 1L..."></textarea>
+
+        <button type="button" class="loc-btn" onclick="detectLocationAndFee('grocery')">నా లొకేషన్ ద్వారా ఆటోమేటిక్ ఛార్జ్ లెక్కించు</button>
+        <div class="bill-row" style="margin-top:8px;">
+          <span id="groceryFeeLabel">ఆటోమేటిక్ డెలివరీ ఛార్జీ</span>
+          <strong id="groceryFeeText">₹30</strong>
+        </div>
+
+        <label>మీ పేరు</label>
+        <input type="text" id="gName" placeholder="మీ పేరు రాయండి" />
+
+        <label>మీ మొబైల్ నెంబర్</label>
+        <input type="tel" id="gPhone" placeholder="10 అంకెల నెంబర్" />
+
+        <label>డెలివరీ అడ్రస్</label>
+        <textarea id="gAddress" placeholder="మీ పూర్తి అడ్రస్ రాయండి"></textarea>
+
+        <div class="info-note">
+          సరుకుల బిల్లు మొత్తం & QR కోడ్ వివరాలను మేము మీ WhatsApp లో నిర్ధారణ తర్వాత పంపుతాము. ఫోటో ఎంచుకుంటే WhatsApp ఓపెన్ అయ్యాక ఆ ఫోటోను అటాచ్ చేసి పంపండి.
+        </div>
+
+        <button class="wa-btn" onclick="sendSlipOrder('గ్రోసరీస్ స్లిప్', 'grocery')">WhatsApp లో గ్రోసరీ ఆర్డర్ పంపండి</button>
+      </div>
+    </div>
+
+    <!-- MEDICAL SECTION -->
+    <div id="section-medical" style="display:none;">
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:6px;">మెడికల్ ప్రిస్క్రిప్షన్ స్లిప్</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          డాక్టర్ ఇచ్చిన ప్రిస్క్రిప్షన్ స్లిప్ ఫోటో తీసి అప్‌లోడ్ చేయండి లేదా మందుల పేర్లు రాయండి. (కనీస ఆర్డర్ ₹100)
+        </p>
+
+        <label>డాక్టర్ స్లిప్ ఫోటో</label>
+        <input type="file" accept="image/*" onchange="previewImage(this, 'medicalPreview')" />
+        <img id="medicalPreview" class="preview-img" alt="Medical slip preview" />
+
+        <label>మందుల వివరాలు / నోట్స్ (ఐచ్ఛికం)</label>
+        <textarea id="medicalListText" placeholder="మందుల పేర్లు లేదా ఏమైనా సూచనలు ఉంటే రాయండి..."></textarea>
+
+        <button type="button" class="loc-btn" onclick="detectLocationAndFee('medical')">నా లొకేషన్ ద్వారా ఆటోమేటిక్ ఛార్జ్ లెక్కించు</button>
+        <div class="bill-row" style="margin-top:8px;">
+          <span id="medicalFeeLabel">ఆటోమేటిక్ డెలివరీ ఛార్జీ</span>
+          <strong id="medicalFeeText">₹30</strong>
+        </div>
+
+        <label>మీ పేరు</label>
+        <input type="text" id="mName" placeholder="మీ పేరు రాయండి" />
+
+        <label>మీ మొబైల్ నెంబర్</label>
+        <input type="tel" id="mPhone" placeholder="10 అంకెల నెంబర్" />
+
+        <label>డెలివరీ అడ్రస్</label>
+        <textarea id="mAddress" placeholder="మీ పూర్తి అడ్రస్ రాయండి"></textarea>
+
+        <div class="info-note">
+          మెడిసిన్ బిల్లు మొత్తం & QR కోడ్ వివరాలను మేము మీ WhatsApp లో నిర్ధారణ తర్వాత పంపుతాము. ఫోటో ఎంచుకుంటే WhatsApp ఓపెన్ అయ్యాక ఆ ఫోటోను అటాచ్ చేసి పంపండి.
+        </div>
+
+        <button class="wa-btn" onclick="sendSlipOrder('మెడికల్ స్లిప్', 'medical')">WhatsApp లో మెడికల్ ఆర్డర్ పంపండి</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN / SETTINGS MODAL -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 style="font-size:16px;">సెట్టింగ్స్</h3>
+        <button class="close-btn" onclick="closeAdmin()">మూసివేయి</button>
+      </div>
+
+      <label>యాప్ పేరు</label>
+      <input type="text" id="cfgTitle" />
+
+      <label>మీ WhatsApp నెంబర్ (91 తో కలిపి, ఉదా: 919876543210)</label>
+      <input type="tel" id="cfgWhatsapp" placeholder="91XXXXXXXXXX" />
+
+      <label>Google Sheet CSV లింక్</label>
+      <input type="text" id="cfgCsvUrl" />
+
+      <label>నగరి సెంటర్ Latitude (ఐచ్ఛికం)</label>
+      <input type="text" id="cfgLat" placeholder="13.3285" />
+
+      <label>నగరి సెంటర్ Longitude (ఐచ్ఛికం)</label>
+      <input type="text" id="cfgLng" placeholder="79.5830" />
+
+      <button class="save-btn" onclick="saveSettings()">సేవ్ చేసి మెనూ రీలోడ్ చేయి</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT0bsJJ1hKBTwItuJLXWlbgOZvKdnind7vRtL9SsxCGY31XQ__JXV0QPCdSGEXcgC3mQPUiQVXdkHxa/pub?gid=0&single=true&output=csv";
+    const DEFAULT_WA = "919999999999";
+    const DEFAULT_LAT = 13.3285;
+    const DEFAULT_LNG = 79.5830;
+    const MIN_ORDER = 100;
+
+    const BASE_ITEMS = [
+      { id: "s1", hotel: "Hotel Sri Krishna", item: "Idli Vada", telugu: "ఇడ్లీ వడ", category: "Tiffins", price: 40, unit: "1 Plate", image: "", openTime: "6:30 PM", closeTime: "10:00 PM" },
+      { id: "s2", hotel: "Hotel Sri Krishna", item: "Dosa Vada", telugu: "దోశ వడ", category: "Tiffins", price: 50, unit: "1 Plate", image: "", openTime: "6:30 PM", closeTime: "10:00 PM" },
+      { id: "s3", hotel: "Gopi Krishna Hotel", item: "Chicken Biryani", telugu: "చికెన్ బిర్యానీ", category: "Biryani", price: 100, unit: "1 Plate", image: "", openTime: "6:30 PM", closeTime: "10:00 PM" }
+    ];
+
+    let settings = {
+      title: localStorage.getItem("nfh_title") || "Nagari Food Hub",
+      whatsapp: localStorage.getItem("nfh_wa") || DEFAULT_WA,
+      csvUrl: localStorage.getItem("nfh_csv") || DEFAULT_CSV,
+      hubLat: parseFloat(localStorage.getItem("nfh_lat")) || DEFAULT_LAT,
+      hubLng: parseFloat(localStorage.getItem("nfh_lng")) || DEFAULT_LNG
+    };
+
+    let autoFee = 30;
+    let autoDistanceKm = null;
+    let menuItems = [...BASE_ITEMS];
+    let cart = {};
+
+    document.getElementById("appTitle").textContent = settings.title;
+
+    function switchTab(tab) {
+      ["food", "grocery", "medical"].forEach(t => {
+        document.getElementById("section-" + t).style.display = (t === tab) ? "block" : "none";
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+    }
+
+    function openAdmin() {
+      document.getElementById("cfgTitle").value = settings.title;
+      document.getElementById("cfgWhatsapp").value = settings.whatsapp;
+      document.getElementById("cfgCsvUrl").value = settings.csvUrl;
+      document.getElementById("cfgLat").value = settings.hubLat;
+      document.getElementById("cfgLng").value = settings.hubLng;
+      document.getElementById("adminModal").style.display = "block";
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+
+    function saveSettings() {
+      settings.title = document.getElementById("cfgTitle").value.trim() || "Nagari Food Hub";
+      settings.whatsapp = document.getElementById("cfgWhatsapp").value.trim().replace(/\D/g, "") || DEFAULT_WA;
+      settings.csvUrl = document.getElementById("cfgCsvUrl").value.trim() || DEFAULT_CSV;
+      settings.hubLat = parseFloat(document.getElementById("cfgLat").value) || DEFAULT_LAT;
+      settings.hubLng = parseFloat(document.getElementById("cfgLng").value) || DEFAULT_LNG;
+
+      localStorage.setItem("nfh_title", settings.title);
+      localStorage.setItem("nfh_wa", settings.whatsapp);
+      localStorage.setItem("nfh_csv", settings.csvUrl);
+      localStorage.setItem("nfh_lat", String(settings.hubLat));
+      localStorage.setItem("nfh_lng", String(settings.hubLng));
+
+      document.getElementById("appTitle").textContent = settings.title;
+      closeAdmin();
+      loadMenuFromSheet();
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function feeFromKm(km) {
+      if (km <= 2) return 30;
+      if (km <= 5) return 45;
+      if (km <= 8) return 60;
+      return 80;
+    }
+
+    function applyAutoFeeUI() {
+      const labelSuffix = autoDistanceKm !== null ? ` (${autoDistanceKm.toFixed(1)} km - ఆటో)` : " (ఆటో)";
+      document.getElementById("foodDeliveryLabel").textContent = "డెలివరీ ఛార్జీ" + labelSuffix;
+      document.getElementById("groceryFeeLabel").textContent = "డెలివరీ ఛార్జీ" + labelSuffix;
+      document.getElementById("medicalFeeLabel").textContent = "డెలివరీ ఛార్జీ" + labelSuffix;
+
+      document.getElementById("groceryFeeText").textContent = `₹${autoFee}`;
+      document.getElementById("medicalFeeText").textContent = `₹${autoFee}`;
+      renderBill();
+    }
+
+    function detectLocationAndFee(source) {
+      const statusEl = document.getElementById("foodLocStatus");
+      if (!navigator.geolocation) {
+        autoFee = 30;
+        applyAutoFeeUI();
+        if (statusEl) statusEl.textContent = "ఈ బ్రౌజర్‌లో GPS అందుబాటులో లేదు — డిఫాల్ట్ ఛార్జీ ₹30 సెట్ అయింది.";
+        return;
+      }
+      if (statusEl) statusEl.textContent = "మీ లొకేషన్ బట్టి ఛార్జీ లెక్కిస్తోంది...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const km = calcDistanceKm(settings.hubLat, settings.hubLng, pos.coords.latitude, pos.coords.longitude);
+          autoDistanceKm = km;
+          autoFee = feeFromKm(km);
+          applyAutoFeeUI();
+          if (statusEl) statusEl.textContent = `దూరం ~${km.toFixed(1)} km — ఆటోమేటిక్ డెలివరీ ఛార్జీ ₹${autoFee}`;
+        },
+        () => {
+          autoFee = 30;
+          applyAutoFeeUI();
+          if (statusEl) statusEl.textContent = "లొకేషన్ అనుమతి ఇవ్వకపోతే బేస్ ఛార్జీ ₹30 సెట్ అవుతుంది.";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function loadMenuFromSheet() {
+      const statusEl = document.getElementById("menuStatus");
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(settings.csvUrl + (settings.csvUrl.includes("?") ? "&" : "?") + "t=" + Date.now(), { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("Network error");
+        const text = await res.text();
+        const rows = text.split(/?
+/).filter(r => r.trim() !== "");
+        if (rows.length < 2) throw new Error("Empty sheet");
+
+        const headers = parseCSVLine(rows[0]).map(h => h.toLowerCase().trim());
+        const idx = (name) => headers.indexOf(name.toLowerCase());
+
+        const parsed = [];
+        for (let i = 1; i < rows.length; i++) {
+          const cols = parseCSVLine(rows[i]);
+          const itemName = cols[idx("Item")] || "";
+          const teluguName = cols[idx("Telugu")] || "";
+          const category = cols[idx("Category")] || "";
+          const price = parseFloat((cols[idx("Price")] || "0").replace(/[^\d.]/g, "")) || 0;
+          const unit = cols[idx("Unit")] || "";
+          const available = (cols[idx("Available")] || "Yes").toLowerCase();
+          const hotel = cols[idx("Hotel")] || "General Hotel";
+          const image = cols[idx("Image")] || cols[idx("Item Photos")] || "";
+          const openTime = cols[idx("Open")] || "";
+          const closeTime = cols[idx("Close")] || "";
+
+          if (!itemName && !teluguName) continue;
+          if (available === "no" || available === "false" || available === "0") continue;
+
+          parsed.push({
+            id: `${hotel}__${itemName}__${teluguName}__${i}`,
+            hotel,
+            item: itemName,
+            telugu: teluguName,
+            category,
+            price,
+            unit,
+            image,
+            openTime,
+            closeTime
+          });
+        }
+
+        if (parsed.length > 0) {
+          menuItems = parsed;
+          renderExtraMenu();
+          syncAllQtyLabels();
+          renderBill();
+          statusEl.textContent = `మెనూ అప్‌డేట్ అయింది (${menuItems.length} ఐటమ్స్)`;
+        }
+      } catch (err) {
+        statusEl.textContent = `మెనూ సిద్ధంగా ఉంది (${menuItems.length} ఐటమ్స్)`;
+      }
+    }
+
+    function renderExtraMenu() {
+      const extraContainer = document.getElementById("extraMenuList");
+      const baseIds = new Set(BASE_ITEMS.map(b => b.id));
+      const extras = menuItems.filter(m => !baseIds.has(m.id));
+      if (!extras.length) {
+        extraContainer.innerHTML = "";
+        return;
+      }
+
+      const grouped = {};
+      extras.forEach(item => {
+        if (!grouped[item.hotel]) grouped[item.hotel] = [];
+        grouped[item.hotel].push(item);
+      });
+
+      let html = "";
+      Object.keys(grouped).forEach(hotelName => {
+        const items = grouped[hotelName];
+        const first = items[0];
+        const timingText = (first.openTime || first.closeTime) ? `${first.openTime} - ${first.closeTime}` : "";
+
+        html += `<div class="card">`;
+        html += `<div class="hotel-header">
+          <div>
+            <div class="hotel-name">${escapeHtml(hotelName)}</div>
+            ${timingText ? `<div class="hotel-meta">సమయం: ${escapeHtml(timingText)}</div>` : ""}
+          </div>
+        </div>`;
+
+        items.forEach(it => {
+          const qty = cart[it.id] ? cart[it.id].qty : 0;
+          const displayTitle = it.telugu ? `${escapeHtml(it.telugu)} (${escapeHtml(it.item)})` : escapeHtml(it.item);
+          const subLine = [it.category, it.unit].filter(Boolean).join(" • ");
+
+          html += `<div class="item-row">
+            ${it.image ? `<img src="${escapeHtml(it.image)}" class="item-thumb" alt="${displayTitle}" onerror="this.style.display='none'" />` : ""}
+            <div class="item-info">
+              <div class="item-title">${displayTitle}</div>
+              ${subLine ? `<div class="item-sub">${escapeHtml(subLine)}</div>` : ""}
+              <div class="item-price">₹${it.price}</div>
+            </div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="changeQtyByCode('${escapeJs(it.id)}', -1)">−</button>
+              <span class="qty-val" id="qty-${escapeHtml(it.id)}">${qty}</span>
+              <button class="qty-btn" onclick="changeQtyByCode('${escapeJs(it.id)}', 1)">+</button>
+            </div>
+          </div>`;
+        });
+
+        html += `</div>`;
+      });
+
+      extraContainer.innerHTML = html;
+    }
+
+    function syncAllQtyLabels() {
+      menuItems.forEach(it => {
+        const el = document.getElementById("qty-" + it.id);
+        if (el) {
+          el.textContent = String(cart[it.id] ? cart[it.id].qty : 0);
+        }
+      });
+    }
+
+    function changeQtyByCode(id, delta) {
+      const item = menuItems.find(m => m.id === id);
+      if (!item) return;
+      const current = cart[id] ? cart[id].qty : 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[id];
+      } else {
+        cart[id] = { item, qty: next };
+      }
+      syncAllQtyLabels();
+      renderBill();
+    }
+
+    function renderBill() {
+      let subtotal = 0;
+      Object.values(cart).forEach(({ item, qty }) => {
+        subtotal += item.price * qty;
+      });
+
+      const delivery = autoFee;
+      const total = subtotal + delivery;
+
+      document.getElementById("subtotalText").textContent = `₹${subtotal}`;
+      document.getElementById("deliveryText").textContent = `₹${delivery}`;
+      document.getElementById("totalText").textContent = `₹${total}`;
+
+      const warnEl = document.getElementById("minOrderWarning");
+      const btnEl = document.getElementById("foodOrderBtn");
+
+      if (subtotal < MIN_ORDER) {
+        const diff = MIN_ORDER - subtotal;
+        warnEl.textContent = `కనీస ఆర్డర్ ₹100 ఉండాలి (మరో ₹${diff} ఐటమ్స్ ఎంచుకోండి).`;
+        warnEl.style.display = "block";
+        btnEl.disabled = true;
+      } else {
+        warnEl.style.display = "none";
+        btnEl.disabled = false;
+      }
+    }
+
+    function previewImage(input, imgId) {
+      const img = document.getElementById(imgId);
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          img.src = e.target.result;
+          img.style.display = "block";
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        img.src = "";
+        img.style.display = "none";
+      }
+    }
+
+    function sendFoodOrder() {
+      let subtotal = 0;
+      const lines = [];
+      Object.values(cart).forEach(({ item, qty }) => {
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        const name = item.telugu ? `${item.telugu} (${item.item})` : item.item;
+        lines.push(`• [${item.hotel}] ${name} x ${qty} = ₹${lineTotal}`);
+      });
+
+      if (subtotal < MIN_ORDER) {
+        alert("కనీస ఆర్డర్ ₹100 ఉండాలి.");
+        return;
+      }
+
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const delivery = autoFee;
+      const total = subtotal + delivery;
+
+      if (!name || !phone || !address) {
+        alert("దయచేసి మీ పేరు, మొబైల్ నెంబర్ మరియు అడ్రస్ రాయండి.");
+        return;
+      }
+
+      const distLine = autoDistanceKm !== null ? ` (${autoDistanceKm.toFixed(1)} km)` : "";
+      const msg = [
+        `*${settings.title} - కొత్త ఫుడ్ ఆర్డర్*`,
+        "",
+        "*ఎంచుకున్న ఐటమ్స్:*",
+        ...lines,
+        "",
+        `ఐటమ్స్ మొత్తం: ₹${subtotal}`,
+        `డెలివరీ ఛార్జీ${distLine}: ₹${delivery}`,
+        `*మొత్తం అమౌంట్: ₹${total}*`,
+        "(కనీస ఆర్డర్ ₹100 పూర్తయింది)",
+        "",
+        `*కస్టమర్ పేరు:* ${name}`,
+        `*ఫోన్:* ${phone}`,
+        `*అడ్రస్:* ${address}`,
+        "",
+        "దయచేసి పేమెంట్ కోసం QR కోడ్ పంపండి."
+      ].join("
+");
+
+      openWhatsApp(msg);
+    }
+
+    function sendSlipOrder(label, prefix) {
+      const listText = document.getElementById(prefix + "ListText").value.trim();
+      const fee = autoFee;
+      const name = document.getElementById(prefix.charAt(0) + "Name").value.trim();
+      const phone = document.getElementById(prefix.charAt(0) + "Phone").value.trim();
+      const address = document.getElementById(prefix.charAt(0) + "Address").value.trim();
+
+      if (!name || !phone || !address) {
+        alert("దయచేసి మీ పేరు, మొబైల్ నెంబర్ మరియు అడ్రస్ రాయండి.");
+        return;
+      }
+
+      const distLine = autoDistanceKm !== null ? ` (${autoDistanceKm.toFixed(1)} km)` : "";
+      const msg = [
+        `*${settings.title} - ${label} ఆర్డర్*`,
+        "",
+        `కనీస ఆర్డర్ నిబంధన: ₹100+`,
+        `డెలివరీ ఛార్జీ${distLine}: ₹${fee}`,
+        listText ? `*లిస్ట్ / వివరాలు:*
+${listText}` : "*స్లిప్ ఫోటో అటాచ్ చేయాలి (దయచేసి ఫోటో పంపండి)*",
+        "",
+        `*కస్టమర్ పేరు:* ${name}`,
+        `*ఫోన్:* ${phone}`,
+        `*అడ్రస్:* ${address}`,
+        "",
+        "దయచేసి బిల్లు అమౌంట్ & QR కోడ్ పంపండి."
+      ].join("
+");
+
+      openWhatsApp(msg);
+    }
+
+    function openWhatsApp(text) {
+      const waNum = (settings.whatsapp || DEFAULT_WA).replace(/\D/g, "");
+      const url = `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/\/g, "\\").replace(/'/g, "\'");
+    }
+
+    syncAllQtyLabels();
+    renderBill();
+    loadMenuFromSheet();
+  </script>
+</body>
+</html>
